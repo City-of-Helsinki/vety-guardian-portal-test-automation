@@ -20,6 +20,8 @@ export const summaryTexts = {
     careExtent101to160Hours: 'Esiopetus 4 tuntia, jonka lisäksi 101–160 tuntia kuukaudessa täydentävää varhaiskasvatusta vuorohoidossa.',
     careExtentOver160Hours: 'Esiopetus 4 tuntia, jonka lisäksi yli 160 tuntia kuukaudessa täydentävää varhaiskasvatusta vuorohoidossa.',
   },
+  // Preschool start date on the summary. The text comes from the translations (Locize), not from the application
+  preschoolStart: '11.8.2027',
   // Shown instead of a value when the answer is empty
   empty: '–',
   // Step 6, same as the checkbox labels

@@ -17,7 +17,7 @@ test.describe("HKI-Vety Guardian Portal Login Page", () => {
   test("Login page: Check elements", async ({ page }) => {
 
     await test.step("Check login page title", async () => {
-      await expect(page).toHaveTitle('vety-guardian-portal-front');
+      await expect(page).toHaveTitle('Esiopetukseen ilmoittautuminen');
     });
 
     await test.step("Check login page heading", async () => {
