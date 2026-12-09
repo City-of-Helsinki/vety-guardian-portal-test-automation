@@ -164,6 +164,8 @@ export class PreschoolEnrollmentPage {
       supportSection: page.getByTestId('section-tuki-ja-laakehoito'),
       extendedCareSection: page.getByTestId('section-varhaiskasvatus'),
       guardianSection: page.getByTestId('section-huoltajan-tiedot'),
+      // Text from translations, not from the application
+      preschoolStartSection: page.getByTestId('section-esiopetus-alkaa'),
       // Shown when the child has another guardian
       otherGuardiansSection: page.getByTestId('section-muut-huoltajat'),
 
@@ -188,12 +190,15 @@ export class PreschoolEnrollmentPage {
       // Two values: care type (step 4) and care extent (step 5)
       extendedCareExtent: 'taydentava-laajuus',
       guardianName: 'h1-nimi',
+      // Only the logged-in guardian's own henkilötunnus is shown
+      guardianSsn: 'h1-henkilotunnus',
       guardianAddress: 'h1-osoite',
       guardianPhone: 'h1-puhelinnumero',
       // Not shown for shift care
       absenceDays: 'arkipoissaolot',
       guardianEmail: 'h1-sahkoposti',
       otherGuardianName: 'h2-nimi',
+      otherGuardianSsn: 'h2-henkilotunnus',
       otherGuardianAddress: 'h2-osoite',
       otherGuardianPhone: 'h2-puhelinnumero',
       otherGuardianEmail: 'h2-sahkoposti',

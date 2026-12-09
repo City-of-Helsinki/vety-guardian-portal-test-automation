@@ -24,6 +24,17 @@ export async function getApplication(page, applicationId) {
   return response.json();
 }
 
+// Returns the portal config set in backend admin, e.g.
+// { taydentavaVarhaiskasvatusAloitusMin: '2027-08-01' } (null when not set)
+export async function getPortalConfig(page) {
+  const response = await page.request.get(`${apiUrl}/config/`, {
+    headers: await authHeaders(page),
+  });
+  await expect(response).toBeOK();
+
+  return response.json();
+}
+
 // Returns the logged-in guardian's children as saved in backend by the VTJ
 // sync, which runs when the landing page opens.
 export async function getDependants(page) {

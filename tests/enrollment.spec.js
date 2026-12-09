@@ -5,7 +5,7 @@ import { LandingPage } from '../components/LandingPage';
 import { PreschoolEnrollmentPage } from '../components/PreschoolEnrollmentPage';
 import { users } from '../test-data/users';
 import { summaryTexts } from '../test-data/summaryTexts';
-import { deleteApplications, getApplication } from '../utils/api';
+import { deleteApplications, getApplication, getPortalConfig } from '../utils/api';
 
 // The child has two guardians, so step 7 and the summary also show the other guardian
 const guardian = users.mother;
@@ -136,6 +136,18 @@ test.describe('Preschool enrollment', () => {
 
     await enrollmentPage.selectNoExtendedCare();
     await enrollmentPage.verifyNoExtendedCareSelected();
+  });
+
+  test('step 4 start date defaults to the first allowed date', async ({ page }) => {
+    const { taydentavaVarhaiskasvatusAloitusMin: minDate } = await getPortalConfig(page);
+    test.skip(!minDate, 'No first allowed start date set in backend admin');
+
+    await enrollmentPage.completeStep3();
+    await enrollmentPage.verifyStartAndCareNeedStepVisible();
+
+    // e.g. '2027-08-01' -> '1.8.2027'
+    const [year, month, day] = minDate.split('-').map(Number);
+    await enrollmentPage.verifyExtendedCareStartDate(`${day}.${month}.${year}`);
   });
 
   test('step 4 care type selection works', async () => {
@@ -720,7 +732,7 @@ test.describe('Summary', () => {
     await expect(enrollmentPage.summaryValue('absenceDays')).toHaveText(summaryTexts.empty);
   });
 
-  test('summary shows the other guardian', async () => {
+  test('summary shows the other guardian', async ({ page }) => {
     await enrollmentPage.completeStep6();
     const contactInfo = await enrollmentPage.fillGuardianContactInfo('guardian@example.com', '0401234567');
     await enrollmentPage.fillOtherGuardianEmail('other@example.com');
@@ -733,6 +745,16 @@ test.describe('Summary', () => {
     await expect(enrollmentPage.summaryValue('otherGuardianEmail')).toHaveText('other@example.com');
     await expect(enrollmentPage.summaryValue('otherGuardianPhone')).toHaveText('0501234567');
     await expect(enrollmentPage.summaryValue('guardianEmail')).toHaveText(contactInfo.email);
+
+    // Only the logged-in guardian's own henkilötunnus is shown, not the other guardian's
+    await expect(enrollmentPage.summaryValue('guardianSsn')).toHaveText(guardian.ssn);
+    await expect(enrollmentPage.summaryValue('otherGuardianSsn')).toBeHidden();
+
+    // Backend doesn't return the other guardian's henkilötunnus either
+    const application = await getApplication(page, enrollmentPage.applicationId());
+    expect(application.currentGuardian).toBe('h1');
+    expect(application.h1Henkilotunnus).toBe(guardian.ssn);
+    expect(application.h2Henkilotunnus).toBe('');
   });
 
   const supportCases = [
@@ -887,6 +909,10 @@ test.describe('Preview and sending', () => {
 
     await expect(enrollmentPage.summaryValue('guardianName')).toHaveText(guardian.name);
     await expect(enrollmentPage.summaryValue('guardianEmail')).toHaveText(guardianEmail);
+  });
+
+  test('preview shows preschool start date', async () => {
+    await expect(enrollmentPage.summary.preschoolStartSection).toContainText(summaryTexts.preschoolStart);
   });
 
   test('sending application shows sent dialog and returns to landing page', async ({ page }) => {

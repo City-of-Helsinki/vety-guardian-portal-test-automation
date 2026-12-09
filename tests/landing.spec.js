@@ -23,7 +23,7 @@ test.describe("HKI-Vety Guardian Portal Landing Page", () => {
     const languageSelector = new LanguageSelector(page);
 
     await test.step("Check landing page title", async () => {
-      await expect(page).toHaveTitle('vety-guardian-portal-front');
+      await expect(page).toHaveTitle('Esiopetukseen ilmoittautuminen');
     });
 
     await test.step("Check landing page heading", async () => {
