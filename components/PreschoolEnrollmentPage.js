@@ -157,6 +157,8 @@ export class PreschoolEnrollmentPage {
 
     // Shown on the preview when the application has already been sent
     this.alreadySubmittedNotice = page.getByTestId('notification-already-submitted');
+    // Shown on the preview when the application has already been sent
+    this.downloadPdfButton = page.getByTestId('button-lataa-pdf');
 
     this.summary = {
       childSection: page.getByTestId('section-lapsen-tiedot'),
@@ -594,6 +596,13 @@ export class PreschoolEnrollmentPage {
     return this.page.getByTestId(`summary-${this.summaryValueNames[name]}-value`);
   }
 
+  // Texts of all values on the summary, whitespace collapsed, empty ones left out
+  async allSummaryValues() {
+    const texts = await this.page.locator('[data-testid^="summary-"][data-testid$="-value"]').allInnerTexts();
+
+    return texts.map((text) => text.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  }
+
   // link: one of this.summary.edit*Link. Opens the step where the answer is edited.
   async editFromSummary(link) {
     await link.click();
@@ -614,6 +623,16 @@ export class PreschoolEnrollmentPage {
     await this.sendApplicationButton.click();
     await this.sendConfirmButton.click();
     await expect(this.sentCloseButton, 'Dialog should tell the application was sent').toBeVisible();
+  }
+
+  // Downloads the sent application as a PDF from the preview. Returns the path of the downloaded file.
+  async downloadPdf() {
+    const downloadPromise = this.page.waitForEvent('download');
+    await this.downloadPdfButton.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+
+    return download.path();
   }
 
   // Closes the dialog shown after sending. Opens the landing page.
