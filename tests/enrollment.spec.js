@@ -6,6 +6,7 @@ import { PreschoolEnrollmentPage } from '../components/PreschoolEnrollmentPage';
 import { users } from '../test-data/users';
 import { summaryTexts } from '../test-data/summaryTexts';
 import { deleteApplications, getApplication, getPortalConfig } from '../utils/api';
+import { pdfText } from '../utils/pdf';
 
 // The child has two guardians, so step 7 and the summary also show the other guardian
 const guardian = users.mother;
@@ -930,6 +931,30 @@ test.describe('Preview and sending', () => {
 
     await enrollmentPage.closeSentDialog();
     await landingPage.verifyPageLoaded();
+  });
+
+  test('PDF of the sent application shows the answers of the preview', async () => {
+    await enrollmentPage.sendApplication();
+    await enrollmentPage.closeSentDialog();
+    await landingPage.openApplication(child);
+    await expect(enrollmentPage.alreadySubmittedNotice).toBeVisible();
+
+    // Every value on the preview, e.g. names, addresses, answers and '–' for empty ones
+    const previewValues = await enrollmentPage.allSummaryValues();
+    expect(previewValues.length, 'Preview should show values').toBeGreaterThan(10);
+
+    const text = await pdfText(await enrollmentPage.downloadPdf());
+
+    for (const value of previewValues) {
+      expect.soft(text, `PDF should show "${value}"`).toContain(value);
+    }
+    expect.soft(text).toContain(summaryTexts.preschoolStart);
+    expect.soft(text).toContain(otherGuardian.name);
+
+    // Only the logged-in guardian's own and the child's henkilötunnus are shown, not the other guardian's
+    expect(text).toContain(guardian.ssn);
+    expect(text).toContain(await enrollmentPage.summaryValue('childSsn').textContent());
+    expect(text).not.toContain(otherGuardian.ssn);
   });
 
   test('cancelling the send confirmation keeps the application as draft', async ({ page }) => {
