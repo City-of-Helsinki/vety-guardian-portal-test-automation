@@ -61,11 +61,19 @@ export class LoginPage {
     await this.loginButton.click();
 
     const landing = this.landingChildren.or(this.identityError);
-    await landing.or(this.testIdentifierLink).first().waitFor({ timeout: 20000 });
-    const identifiedWithSuomiFi = await this.testIdentifierLink.isVisible();
+    // When the Helsinki-profiili session has expired but the saved cookies still
+    // have a suomi.fi session, suomi.fi skips the identification and only asks
+    // to continue to the service
+    await landing.or(this.testIdentifierLink).or(this.continueToServiceButton).first().waitFor({ timeout: 20000 });
+    const mustIdentify = await this.testIdentifierLink.isVisible();
+    const identifiedWithSuomiFi = mustIdentify || (await this.continueToServiceButton.isVisible());
     if (identifiedWithSuomiFi) {
       test.info().setTimeout(test.info().timeout + SUOMI_FI_EXTRA_TIMEOUT);
-      await this.identifyWithSuomiFi(user);
+      if (mustIdentify) {
+        await this.identifyWithSuomiFi(user);
+      } else {
+        await this.continueToServiceButton.click();
+      }
     }
 
     // The backend may reject the login token if the identity service's clock

@@ -957,6 +957,55 @@ test.describe('Preview and sending', () => {
     expect(text).not.toContain(otherGuardian.ssn);
   });
 
+  test('other guardian sees only own and the child\'s henkilötunnus', async ({ browser, baseURL, locale }) => {
+    test.slow(); // Two logins
+
+    const applicationId = enrollmentPage.applicationId();
+    const childSsn = await enrollmentPage.summaryValue('childSsn').textContent();
+    await enrollmentPage.sendApplication();
+    await enrollmentPage.closeSentDialog();
+
+    // The other guardian logs in in their own browser context and opens the same application
+    // A new context doesn't get the config's use options, so give the ones the tests need
+    const otherContext = await browser.newContext({ baseURL, locale });
+    try {
+      const otherPage = await otherContext.newPage();
+      const otherLoginPage = new LoginPage(otherPage);
+      const otherLandingPage = new LandingPage(otherPage);
+      const otherEnrollmentPage = new PreschoolEnrollmentPage(otherPage);
+
+      await otherLoginPage.open();
+      await new LanguageSelector(otherPage).select('fi');
+      await otherLoginPage.loginAs(otherGuardian);
+      await otherLandingPage.openApplication(child);
+
+      expect(otherEnrollmentPage.applicationId()).toBe(applicationId);
+      await expect(otherEnrollmentPage.alreadySubmittedNotice).toBeVisible();
+
+      // Summary: the other guardian is h2 on the application. Their own henkilötunnus
+      // and the child's are shown, the guardian who sent the application (h1) isn't
+      await expect(otherEnrollmentPage.summaryValue('guardianName')).toHaveText(guardian.name);
+      await expect(otherEnrollmentPage.summaryValue('guardianSsn')).toBeHidden();
+      await expect(otherEnrollmentPage.summaryValue('otherGuardianName')).toHaveText(otherGuardian.name);
+      await expect(otherEnrollmentPage.summaryValue('otherGuardianSsn')).toHaveText(otherGuardian.ssn);
+      await expect(otherEnrollmentPage.summaryValue('childSsn')).toHaveText(childSsn);
+
+      // Backend
+      const application = await getApplication(otherPage, applicationId);
+      expect(application.currentGuardian).toBe('h2');
+      expect(application.h1Henkilotunnus).toBe('');
+      expect(application.h2Henkilotunnus).toBe(otherGuardian.ssn);
+
+      // PDF
+      const text = await pdfText(await otherEnrollmentPage.downloadPdf());
+      expect(text).toContain(otherGuardian.ssn);
+      expect(text).toContain(childSsn);
+      expect(text).not.toContain(guardian.ssn);
+    } finally {
+      await otherContext.close();
+    }
+  });
+
   test('cancelling the send confirmation keeps the application as draft', async ({ page }) => {
     await enrollmentPage.sendApplicationButton.click();
     await enrollmentPage.sendCancelButton.click();
