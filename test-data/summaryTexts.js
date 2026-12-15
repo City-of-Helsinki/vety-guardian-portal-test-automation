@@ -12,10 +12,10 @@ export const summaryTexts = {
   },
   // Step 5, keys match PreschoolEnrollmentPage.step5.daytimeCare and .shiftCare
   careExtent: {
-    careExtentMax1Hour: 'Esiopetus ja varhaiskasvatus yhteensä 5 tuntia.',
-    careExtent1to3Hours: 'Esiopetus ja varhaiskasvatus yhteensä enintään 5–7 tuntia.',
-    careExtent3to4Hours: 'Esiopetus ja varhaiskasvatus yhteensä enintään 7-8 tuntia.',
-    careExtent4to6Hours: 'Esiopetus ja varhaiskasvatus yhteensä yli 7 tuntia.',
+    careExtentMax1Hour: 'Esiopetus ja varhaiskasvatus yhteensä 5 tuntia päivässä.',
+    careExtent1to3Hours: 'Esiopetus ja varhaiskasvatus yhteensä enintään 5–7 tuntia päivässä.',
+    careExtent3to4Hours: 'Esiopetus ja varhaiskasvatus yhteensä enintään 7-8 tuntia päivässä.',
+    careExtent4to6Hours: 'Esiopetus ja varhaiskasvatus yhteensä yli 7 tuntia päivässä.',
     careExtent61to100Hours: 'Esiopetus 4 tuntia, jonka lisäksi 61–100 tuntia kuukaudessa täydentävää varhaiskasvatusta vuorohoidossa.',
     careExtent101to160Hours: 'Esiopetus 4 tuntia, jonka lisäksi 101–160 tuntia kuukaudessa täydentävää varhaiskasvatusta vuorohoidossa.',
     careExtentOver160Hours: 'Esiopetus 4 tuntia, jonka lisäksi yli 160 tuntia kuukaudessa täydentävää varhaiskasvatusta vuorohoidossa.',
