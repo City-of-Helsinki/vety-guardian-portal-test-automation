@@ -15,7 +15,8 @@ export default defineConfig({
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  timeout: 30000,
+  /* Tests take about twice as long on GitHub's runners as locally. */
+  timeout: process.env.CI ? 90000 : 30000,
   retries: 1,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : 4,
