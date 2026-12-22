@@ -3,7 +3,7 @@ export const loginPage = {
   heading: {
     fi: 'Ilmoittaudu esiopetukseen',
     sv: 'Anmäl dig till förskoleundervisning',
-    en: 'Enroll in preschool',
+    en: 'Enrol in pre-primary education',
   },
   // Start of the info text
   text: {
