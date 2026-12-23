@@ -270,7 +270,9 @@ export class PreschoolEnrollmentPage {
   async selectRadio(radio) {
     const id = await radio.getAttribute('id');
 
+    await this.leaveFocusedInput();
     await this.page.locator(`label[for="${id}"]`).click();
+    await expect(radio, 'Radio button should be selected').toBeChecked();
   }
 
   async selectRadioByTestId(testId) {
@@ -346,8 +348,20 @@ export class PreschoolEnrollmentPage {
     await expect(this.startAndCareNeedHeading).toBeVisible();
   }
 
+  // The first allowed date is filled in as the default when it has been loaded
+  // from the backend. If that happens while fill() is typing, the dates get mixed
+  // up ('1.8.202701.08.2027') and the field is cleared. So check the date after
+  // leaving the field and fill it again if needed.
   async fillExtendedCareStartDate(date) {
-    await this.extendedCareStartDate.fill(date);
+    // Date may be shown without leading zeros
+    const [day, month, year] = date.split('.').map(Number);
+    const shownDate = new RegExp(`^0?${day}\\.0?${month}\\.${year}$`);
+
+    await expect(async () => {
+      await this.extendedCareStartDate.fill(date);
+      await this.leaveFocusedInput();
+      await expect(this.extendedCareStartDate).toHaveValue(shownDate, { timeout: 1000 });
+    }, 'Start date should be filled').toPass({ timeout: 10000 });
   }
 
   // Date is shown without leading zeros, e.g. '1.8.2027'
