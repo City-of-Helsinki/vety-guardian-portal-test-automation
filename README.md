@@ -1,6 +1,6 @@
 # Vety Guardian Portal Test Automation
 
-Playwright end-to-end tests for the Vety guardian portal — covering login, the landing page (guardians and their children) and the preschool enrollment form (esiopetukseen ilmoittautuminen) from the first step to sending the application.
+Playwright end-to-end tests for the Vety guardian portal — covering login, staying logged in, the landing page (guardians and their children) and the preschool enrollment form (esiopetukseen ilmoittautuminen) from the first step to sending the application.
 
 ## Prerequisites
 
@@ -71,6 +71,7 @@ npx playwright test -g "answers are shown when returning to previous steps"
 # Single spec file
 npx playwright test tests/enrollment.spec.js
 npx playwright test tests/landing.spec.js
+npx playwright test tests/session.spec.js
 npx playwright test tests/singleParent.spec.js
 ```
 
@@ -78,6 +79,16 @@ npx playwright test tests/singleParent.spec.js
 
 - Every step of the form is saved to the backend, so the tests in `tests/enrollment.spec.js` run one at a time and each test starts with no applications for the test guardian. Don't run them with `--repeat-each`: the copies run in parallel and delete each other's data.
 - Known bugs are marked with `test.fail(...)`, with the Jira ticket key in the description (e.g. `VETY-176`). These tests are reported as passed while the bug exists. When the bug is fixed, the test fails with "expected to fail, but passed" — then remove its `test.fail(...)` line.
+
+### Session Tests
+
+`tests/session.spec.js` tests logging in again and staying logged in, against the real Helsinki Tunnistus:
+
+- **Log in again in a new tab:** suomi.fi is skipped because the Tunnistus session is still valid, and the landing page must open every time.
+- **Reload with an expired access token:** the token is renewed, the user stays logged in, and each refresh token is used only once.
+- **Automatic renewal:** the access token is renewed once, just before it expires.
+
+The tests don't wait for the token to expire (about 5 min): they change the expiry time saved in the browser's sessionStorage. Every test identifies with suomi.fi, so that it has its own login session.
 
 ### Deleting Test Data Manually
 
@@ -113,7 +124,7 @@ After a run, results are available in `playwright-report/`:
 | `tests/` | Test specs |
 | `components/` | Page objects |
 | `test-data/` | Test users, expected texts etc |
-| `utils/` | Helpers (api, ...) |
+| `utils/` | Helpers (api, session, ...) |
 | `scripts/` | Command-line scripts run with `npm run` |
 | `playwright.config.js` | Playwright configuration |
 | `playwright/.auth/` | Saved login sessions (created by `LoginPage.loginAs()`, not committed) |
